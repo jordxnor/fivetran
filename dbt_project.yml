@@ -1,0 +1,8 @@
+name: fivetran_lab
+version: '1.0.0'
+config-version: 2
+profile: fivetran_lab
+model-paths: ["models"]
+models:
+  fivetran_lab:
+    +materialized: view
