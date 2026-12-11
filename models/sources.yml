@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: fivetran_metadata
+    database: "{{ target.database }}"
+    schema: FIVETRAN_METADATA
+    tables:
+      - name: log
