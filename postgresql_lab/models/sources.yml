@@ -4,6 +4,5 @@ sources:
   - name: bronze
     database: training
     schema: gsheets
-
     tables:
       - name: test
