@@ -3,7 +3,6 @@ version: '1.0.0'
 config-version: 2
 
 profile: postgresql_lab
-
 model-paths: ["models"]
 
 models:
