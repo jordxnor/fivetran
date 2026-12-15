@@ -103,6 +103,8 @@ SELECT
 
     {% endfor %}
 
+    'Fivetran' as created_by
+
 FROM preparation
 
 WHERE _dbt_id_number IS NOT NULL
