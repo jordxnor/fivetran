@@ -93,17 +93,13 @@ SELECT
                 )
             END AS customer_name
 
-        {% else %}
+     {% else %}
+    {{ adapter.quote(col) }}
+{% endif %},
 
-            {{ adapter.quote(col) }}
+{% endfor %}
 
-        {% endif %}
-
-        {% if not loop.last %},{% endif %}
-
-    {% endfor %}
-
-    'Fivetran' as created_by
+'Fivetran' AS created_by
 
 FROM preparation
 
