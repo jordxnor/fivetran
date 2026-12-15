@@ -95,6 +95,8 @@ SELECT
 
     {% endfor %}
 
+    'Fivetran' as created_by
+
 FROM preparation
 
 {% else %}
