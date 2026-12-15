@@ -13,6 +13,7 @@
             customer_id,
             customer_name
         FROM {{ this }}
+        WHERE customer_id IS NOT NULL
     '
 ) }}
 
