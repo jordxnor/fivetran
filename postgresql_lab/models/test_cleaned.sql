@@ -1,21 +1,5 @@
 
-{{ config(
-    materialized='table',
-    post_hook='
-        INSERT INTO public."Cleaning"
-        (
-            transaction_id,
-            customer_id,
-            customer_name
-        )
-        SELECT
-            transaction_id,
-            customer_id,
-            customer_name
-        FROM {{ this }}
-        WHERE customer_id IS NOT NULL
-    '
-) }}
+{{ config(materialized='table') }}
 
 {% set source_table = source('bronze', 'test') %}
 
