@@ -7,8 +7,14 @@
 
 {% set business_columns = [] %}
 
+-- Extract all business columns
+
 {% for col in columns %}
-    {% if col.name | lower not in ['_row', '_fivetran_synced'] %}
+    {% if col.name | lower not in [
+        '_row',
+        '_fivetran_synced',
+        'created_by'
+    ] %}
         {% do business_columns.append(col.name) %}
     {% endif %}
 {% endfor %}
@@ -18,9 +24,10 @@
 INSERT INTO public."Cleaning"
 (
     {% for col in business_columns %}
-        {{ adapter.quote(col) }}
-        {% if not loop.last %},{% endif %}
+        {{ adapter.quote(col) }},
     {% endfor %}
+
+    created_by
 )
 
 WITH preparation AS (
@@ -28,6 +35,7 @@ WITH preparation AS (
     SELECT
         *,
 
+        -- Prepare customer ID
         NULLIF(
             REGEXP_REPLACE(
                 customer_id::text,
@@ -35,11 +43,13 @@ WITH preparation AS (
             ), ''
         )::integer::text AS _dbt_id_number,
 
+        -- Validate customer name
         REGEXP_REPLACE(
             customer_name::text,
             '[^A-Za-z]', '', 'g'
         ) AS _dbt_name_letters,
 
+        -- Prepare customer name
         REGEXP_REPLACE(
             REPLACE(
                 REGEXP_REPLACE(
@@ -63,6 +73,8 @@ SELECT
 
         {% if col | lower == 'customer_id' %}
 
+            -- Rule 1: Customer ID transformation
+
             CASE
                 WHEN _dbt_id_number IS NULL
                 THEN NULL
@@ -75,6 +87,8 @@ SELECT
             END AS customer_id
 
         {% elif col | lower == 'customer_name' %}
+
+            -- Rule 2: Customer name transformation
 
             CASE
                 WHEN customer_name IS NULL
@@ -93,15 +107,23 @@ SELECT
                 )
             END AS customer_name
 
-     {% else %}
-    {{ adapter.quote(col) }}
-{% endif %},
+        {% else %}
 
-{% endfor %}
+            -- Other business columns: As-is mapping
 
-'Fivetran' AS created_by
+            {{ adapter.quote(col) }}
+
+        {% endif %},
+
+    {% endfor %}
+
+    -- Hardcoded value
+
+    'Fivetran' AS created_by
 
 FROM preparation
+
+-- Reject invalid customer ID
 
 WHERE _dbt_id_number IS NOT NULL
 
@@ -109,6 +131,9 @@ WHERE _dbt_id_number IS NOT NULL
 
 {% do adapter.commit() %}
 
-{% do log('INSERT into public.Cleaning completed successfully', info=True) %}
+{% do log(
+    'INSERT into public.Cleaning completed successfully',
+    info=True
+) %}
 
 {% endmacro %}
